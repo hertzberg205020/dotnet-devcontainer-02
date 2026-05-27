@@ -1,0 +1,42 @@
+{
+  "name": "MyApp Dev",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "devcontainer",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "ms-azuretools.vscode-docker",
+        "editorconfig.editorconfig",
+        "github.vscode-pull-request-github"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh"
+      }
+    }
+  },
+  "forwardPorts": [
+    5001,
+    8081
+  ],
+  "portsAttributes": {
+    "5001": {
+      "label": "API (Swagger)",
+      "onAutoForward": "notify"
+    },
+    "8081": {
+      "label": "Seq UI"
+    }
+  },
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.nuget && npm install -g @anthropic-ai/claude-code",
+  "remoteUser": "vscode"
+}

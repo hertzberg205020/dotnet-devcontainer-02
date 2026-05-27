@@ -1,0 +1,64 @@
+services:
+  devcontainer:
+    image: mcr.microsoft.com/devcontainers/dotnet:1-8.0-bookworm
+    volumes:
+      - ..:/workspace:cached
+      - nuget-cache:/home/vscode/.nuget/packages
+      - claude-config:/home/vscode/.config/anthropic
+    command: sleep infinity
+    environment:
+      - DOTNET_USE_POLLING_FILE_WATCHER=1
+      - ASPNETCORE_ENVIRONMENT=Development
+      # 連線字串透過環境變數帶入，程式碼裡就不需硬編碼
+      - ConnectionStrings__Default=Host=db;Port=5432;Database=myapp;Username=postgres;Password=devpass
+      - Serilog__WriteTo__0__Args__serverUrl=http://seq:5341
+    networks:
+      - myapp-net
+    depends_on:
+      db:
+        condition: service_healthy
+      seq:
+        condition: service_started
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: myapp
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'   # 想用 host 端 GUI 工具（如 DBeaver）才需要
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - myapp-net
+
+  seq:
+    image: datalust/seq:latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: 'Y'
+      # Seq 2024 之後預設要求設定 admin 密碼，dev 環境可以關掉驗證
+      SEQ_FIRSTRUN_NOAUTHENTICATION: 'true'
+    volumes:
+      - seqdata:/data
+    ports:
+      - '8081:80'     # Seq Web UI（host 端用瀏覽器打開）
+      - '5341:5341'   # Seq ingestion endpoint（dev 容器內透過 seq:5341 即可）
+    networks:
+      - myapp-net
+
+volumes:
+  nuget-cache:
+  pgdata:
+  seqdata:
+  claude-config:
+
+networks:
+  myapp-net:
