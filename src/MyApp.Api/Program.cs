@@ -1,9 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+using MyApp.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("Default")
+        ?? throw new InvalidOperationException(
+            "Connection string 'Default' is not configured (expected via ConnectionStrings__Default env var).")));
 
 var app = builder.Build();
 
@@ -15,6 +24,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapGet("/health/db", async (AppDbContext db) =>
+    await db.Database.CanConnectAsync() ? Results.Ok("db: connected") : Results.StatusCode(503));
 
 var summaries = new[]
 {
