@@ -1,13 +1,20 @@
 services:
   devcontainer:
-    image: mcr.microsoft.com/devcontainers/dotnet:1-8.0-bookworm
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # image: mcr.microsoft.com/devcontainers/dotnet:1-8.0-bookworm
     volumes:
       - ..:/workspace:cached
       - nuget-cache:/home/vscode/.nuget/packages
       - claude-config:/home/vscode/.config/anthropic
+      # 掛載 host Docker socket
+      - /var/run/docker.sock:/var/run/docker.sock
     command: sleep infinity
     environment:
       - DOTNET_USE_POLLING_FILE_WATCHER=1
+      # Docker Desktop（Mac / Windows）必須加這行才能讓 Testcontainers 正確連到 host 端的 Docker Daemon，Linux 通常不需要
+      - TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal
       - ASPNETCORE_ENVIRONMENT=Development
       # 連線字串透過環境變數帶入，程式碼裡就不需硬編碼
       - ConnectionStrings__Default=Host=db;Port=5432;Database=myapp;Username=postgres;Password=devpass
