@@ -6,12 +6,13 @@ using Xunit;
 public class PostgresIntegrationTests : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16")
-    .WithDatabase("test_db")
-    .WithUsername("test_user")
-    .WithPassword("test_pass")
-    .Build();
+        .WithDatabase("test_db")
+        .WithUsername("test_user")
+        .WithPassword("test_pass")
+        .Build();
 
     public Task InitializeAsync() => _postgres.StartAsync();
+
     public Task DisposeAsync() => _postgres.DisposeAsync().AsTask();
 
     [Fact]

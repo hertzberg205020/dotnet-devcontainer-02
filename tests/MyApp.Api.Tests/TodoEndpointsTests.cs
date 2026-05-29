@@ -52,7 +52,8 @@ public class TodoEndpointsTests(TodoApiFactory factory) : IClassFixture<TodoApiF
 
         var update = await _client.PutAsJsonAsync(
             $"/api/todos/{created.Id}",
-            new { Title = "send email", IsCompleted = true });
+            new { Title = "send email", IsCompleted = true }
+        );
         Assert.Equal(HttpStatusCode.NoContent, update.StatusCode);
 
         var updated = await _client.GetFromJsonAsync<Todo>($"/api/todos/{created.Id}");
@@ -85,7 +86,8 @@ public class TodoEndpointsTests(TodoApiFactory factory) : IClassFixture<TodoApiF
     {
         var update = await _client.PutAsJsonAsync(
             "/api/todos/999999",
-            new { Title = "nope", IsCompleted = false });
+            new { Title = "nope", IsCompleted = false }
+        );
         Assert.Equal(HttpStatusCode.NotFound, update.StatusCode);
     }
 
