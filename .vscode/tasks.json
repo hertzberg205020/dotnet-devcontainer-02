@@ -1,0 +1,92 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // 標準建構工作 —— launch.json 的 preLaunchTask 會找這個 label="build"
+      // 這是原本缺少、導致 F5 報錯的工作。預設建構整個 solution。
+      "label": "build",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/MyApp02.sln",
+        // 讓編譯錯誤帶完整路徑，problemMatcher 才能正確跳轉
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      // TDD 主力：監看檔案變更，自動重跑測試
+      "label": "watch-test",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "watch",
+        "test",
+        "--project",
+        "tests/MyApp.Api.Tests"
+      ],
+      "isBackground": true,
+      "problemMatcher": "$msCompile",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      // 只跑特定測試類別（紅燈時聚焦單一案例）
+      "label": "test-filter",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "test",
+        "--filter",
+        "${input:testFilter}"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      // 格式化整個 solution（commit 前統一風格）
+      "label": "format",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "format",
+        "MyApp02.sln"
+      ]
+    },
+    {
+      // EF Core migration 自動化
+      "label": "ef-migration-add",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "ef",
+        "migrations",
+        "add",
+        "${input:migrationName}",
+        "--project",
+        "src/MyApp.Infrastructure",
+        "--startup-project",
+        "src/MyApp.Api"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testFilter",
+      "type": "promptString",
+      "description": "輸入測試 filter（例如 FullyQualifiedName~PostgresIntegrationTests）"
+    },
+    {
+      "id": "migrationName",
+      "type": "promptString",
+      "description": "Migration 名稱"
+    }
+  ]
+}
