@@ -1,0 +1,8 @@
+# 此檔列出「純格式化／不影響行為」的 commit，git blame 會略過它們，
+# 讓 blame 指向真正修改邏輯的 commit。
+#
+# 啟用（每個 clone 需設定一次；GitHub 會自動套用此檔）：
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: apply CSharpier formatting across codebase
+f987bb3aa02619ef3fce761c91a94f727b6f0317
