@@ -51,12 +51,36 @@
       "problemMatcher": "$msCompile"
     },
     {
-      // 格式化整個 solution（commit 前統一風格）
+      // 用 CSharpier 格式化整個 repo（排版唯一來源；commit 前統一風格）
       "label": "format",
       "command": "dotnet",
       "type": "process",
       "args": [
+        "csharpier",
         "format",
+        "."
+      ]
+    },
+    {
+      // 只檢查格式、不改檔；有未格式化檔案時 exit 1
+      "label": "format:check",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "csharpier",
+        "check",
+        "."
+      ],
+      "problemMatcher": []
+    },
+    {
+      // analyzer / 程式碼風格修正（跳過 whitespace，避免與 CSharpier 衝突）
+      "label": "format:style",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "format",
+        "style",
         "MyApp02.sln"
       ]
     },

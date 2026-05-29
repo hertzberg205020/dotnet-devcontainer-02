@@ -22,6 +22,7 @@
         "ms-dotnettools.csharp",
         "ms-azuretools.vscode-docker",
         "editorconfig.editorconfig",
+        "csharpier.csharpier-vscode",
         "github.vscode-pull-request-github"
       ],
       "settings": {
@@ -42,6 +43,9 @@
       "label": "Seq UI"
     }
   },
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.nuget && npm install -g @anthropic-ai/claude-code",
+  // postCreateCommand 只在容器「建立時」跑一次：調 nuget 權限、還原本機工具（csharpier、dotnet-ef）、裝 claude-code
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.nuget && dotnet tool restore && npm install -g @anthropic-ai/claude-code",
+  // postStartCommand 每次「啟動時」都跑：對齊 socket group（bind mount 會重置）
+  "postStartCommand": "sudo chgrp docker /var/run/docker.sock",
   "remoteUser": "vscode"
 }

@@ -1,0 +1,8 @@
+{
+  // 開啟此工作區時，VS Code 會建議安裝以下擴充
+  "recommendations": [
+    "csharpier.csharpier-vscode",
+    "editorconfig.editorconfig",
+    "ms-dotnettools.csharp"
+  ]
+}

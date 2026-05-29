@@ -1,0 +1,11 @@
+{
+  // CSharpier 是 .cs 檔唯一的格式化器，存檔時自動套用。
+  // 擴充會自動偵測 .config/dotnet-tools.json 內鎖定的 CSharpier 版本。
+  "[csharp]": {
+    "editor.defaultFormatter": "csharpier.csharpier-vscode",
+    "editor.formatOnSave": true
+  },
+  "editor.formatOnSave": true,
+  // 排版交給 CSharpier，避免 C# Dev Kit / OmniSharp 另外做 whitespace 格式化
+  "dotnet.formatting.organizeImportsOnFormat": false
+}
