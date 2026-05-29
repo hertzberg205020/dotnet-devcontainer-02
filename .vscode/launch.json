@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // 【主要】啟動 API 並自動開 Swagger。
+      // 為何用 coreclr 而非 dotnet 型別：這裡需要自訂 env（devcontainer 必要的
+      // ASPNETCORE_URLS=http://+:5001）與 serverReadyAction，dotnet 型別對這些支援不完整。
+      "name": "Launch API (Swagger)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      // 注意：coreclr 沒有「目標框架」變數可用，net8.0 必須寫死。
+      // 升級框架（如 net9.0）或改建構組態時，記得同步改這一行。
+      "program": "${workspaceFolder}/src/MyApp.Api/bin/Debug/net8.0/MyApp.Api.dll",
+      "cwd": "${workspaceFolder}/src/MyApp.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        // 用 + 綁定所有介面，devcontainer 的連接埠轉送才連得到；勿用 localhost
+        "ASPNETCORE_URLS": "http://+:5001"
+      },
+      "serverReadyAction": {
+        // 抓監聽訊息中的「連接埠」而非完整位址。因為 +:5001 會讓 Kestrel 印出
+        // http://[::]:5001 這種綁定所有介面的位址，host 瀏覽器無法直接開；
+        // 改抓 port 後固定組成 localhost 網址，透過 devcontainer 連接埠轉送才開得起來。
+        "action": "openExternally",
+        "pattern": "Now listening on:\\s+https?://\\S+:(\\d+)",
+        "uriFormat": "http://localhost:%s/swagger"
+      }
+    },
+    {
+      // 【替代】不寫死輸出路徑的精簡啟動（C# Dev Kit 推薦的 dotnet 型別）。
+      // projectPath 指到 .csproj，由 Dev Kit 自動解析正確的 bin 路徑，
+      // 升級框架不必改設定。代價：自訂 env / serverReadyAction 支援有限，
+      // 故環境變數請改寫進 Properties/launchSettings.json。
+      // 適合「只想 F5 跑起來、不需要自動開 Swagger」的場景。
+      "name": "Launch API (dotnet, 免寫死路徑)",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/MyApp.Api/MyApp.Api.csproj"
+    },
+    {
+      // attach 到 dotnet watch 啟動的處理序（hot reload 除錯）
+      // 先在終端機跑 dotnet watch run，再用這個 attach；啟動時選 MyApp.Api
+      "name": "Attach to dotnet watch",
+      "type": "coreclr",
+      "request": "attach"
+    }
+  ]
+}
